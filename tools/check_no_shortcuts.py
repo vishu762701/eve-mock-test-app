@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 EVE Repository Anti-Shortcut & Anti-Wrapper Validator.
-Enforces LAW 7 (Zero-Shortcut & Anti-Wrapper Enforcement) across all code, layouts, and governance.
+Enforces scoped anti-shortcut and source-provenance checks from ENGINEERING_STANDARD.md.
 
 Checks:
-1. Layouts under app/src/main/res/layout/ contain zero occurrences of legacy widgets.
+1. Layouts under app/src/main/res/layout/ reject obsolete EVE-specific wrappers, not standard UI toolkit widgets.
 2. Strict ban on typealias aliasing (typealias Telegram* = UiArc* / Design*).
 3. Strict ban on any Telegram*.kt from extending, referencing, or importing UiArc* or DesignCardView.
 4. Fail if a Telegram* class only extends/forwards to another Telegram* or Eve class (fake wrapper).
@@ -25,13 +25,11 @@ STRICT_WRAPPER_PATTERN = re.compile(r"class\s+Telegram\w*[\s\S]*?:\s*(?:UiArc|De
 IMPORT_UIARC_PATTERN = re.compile(r"import\s+com\.eve\.app\.(?:designsystem|ui\.\w+)\.UiArc\w*")
 
 LEGACY_LAYOUT_PATTERN = re.compile(
-    r"</?(?:\w+\.)*(?:DesignCardView|MaterialCardView|UiArc\w*|EveGlassToolbar|DesignGlassLayout|"
+    r"</?(?:\w+\.)*(?:DesignCardView|UiArc\w*|EveGlassToolbar|DesignGlassLayout|"
     r"DesignInputLayout|DesignSegmentedTabs|DesignSpinner|DesignAutoComplete|"
-    r"DesignIconActionButton|DesignLoadingView|DesignAccuracyRing|MaterialButton|"
-    r"MaterialToolbar|AppBarLayout|TextInputLayout|TextInputEditText|"
-    r"CircularProgressIndicator|Chip|TabItem|ShapeableImageView)\b"
+    r"DesignIconActionButton|DesignLoadingView|DesignAccuracyRing)\b"
 )
-BASIC_LAYOUT_PATTERN = re.compile(r"DesignCardView|MaterialCardView|UiArc")
+BASIC_LAYOUT_PATTERN = re.compile(r"DesignCardView|UiArc")
 
 PROTECTED_SIMPLE_NAMES = {"CubicBezierInterpolator", "LayoutHelper", "BackDrawable"}
 
@@ -241,7 +239,7 @@ def check_duplicate_simple_names(repo_root: Path) -> list[str]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="EVE Anti-Shortcut and Anti-Wrapper Validator (Law 7)")
+    parser = argparse.ArgumentParser(description="EVE Anti-Shortcut and Anti-Wrapper Validator")
     parser.add_argument(
         "--strict",
         action="store_true",
@@ -257,7 +255,7 @@ def main():
     parser.add_argument(
         "--basic-layouts-only",
         action="store_true",
-        help="Check only basic shortcuts (DesignCardView, MaterialCardView, UiArc) during intermediate migration"
+        help="Check only basic obsolete EVE wrappers (DesignCardView, UiArc) during intermediate migration"
     )
     parser.add_argument(
         "--root",

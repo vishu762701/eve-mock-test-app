@@ -4,17 +4,11 @@
 > It contains NO transient status. Never write commit hashes, test counts, or "verified on <date>" here.
 
 ## 0. How to use this file
-- Read this file before starting any task.
-- The latest explicit owner request is the ONLY change scope: implement authorized outcomes for **1 screen or 1 feature at a time** along with directly affected frontend/backend/resources/tests together when appropriate, never unrelated work. `ENGINEERING_STANDARD.md` defines workflow: never substitute, simplify or reinterpret the owner's requested behavior; resolve routine technical blockers autonomously and escalate unresolved product, security or legal decisions. Agent files are pointers. Security/data integrity and actual release obligations remain enforced.
-- If this file and the actual code disagree, trust the code, and report the mismatch under "Noticed but not touched (outside scope)" in the Final Report.
-- Never claim current state from memory or older chats. Inspect real files and current remote HEAD/CI; use `git status` and `git log -1` only when a local checkout is accessible.
-
-## Product authority & the 9 Laws
-The 9 Laws are defined once, in `ENGINEERING_STANDARD.md` section 1: Law 5 (red build means not done), Law 6 (1 screen or 1 feature at a time), Law 7 (ZERO-SHORTCUT, enforced by `tools/check_no_shortcuts.py`), Law 8 (backend and rules sync), Law 9 (dead-file purge), plus Laws 1-4 (finish for real, official Telegram source is the truth, reuse existing components, owner can change anything). Do not copy them here; the Telegram porting procedure is `ENGINEERING_STANDARD.md` section 2.
+This is the stable product/architecture map. Workflow, scope, authority, evidence and cleanup are defined once in ENGINEERING_STANDARD.md. Inspect live implementation/configuration for current state; report discrepancies rather than silently treating the map as proof. EVE is an exam-preparation product with a planned paid offering; payment activation requires explicit authorization.
 
 ## 1. Repository identity
 - Remote origin: `git@github.com:vishu762701/eve-mock-test-app.git`
-- Branch: `main` only (see `ENGINEERING_STANDARD.md`).
+- Canonical branch: `main` (Git workflow is in ENGINEERING_STANDARD.md).
 - GitHub Actions workflow: "Build Eve APK".
 - Local Termux path (only when working inside Termux): `/data/data/com.termux/files/home/eve-mock-test-app`. This is the single authoritative local copy.
 
@@ -29,7 +23,7 @@ The 9 Laws are defined once, in `ENGINEERING_STANDARD.md` section 1: Law 5 (red 
 ## 2. Architecture and module boundaries
 
 ### A. Native Android client (`app/`)
-- EVE host/orchestration technology: Kotlin, AndroidX, ViewBinding, MVVM. Existing Kotlin/XML and source-derived adapters describe current implementation, not Telegram acceptance. On Telegram-target screens, the original pinned Telegram Java Activity/Fragment/custom View hierarchy and resources must own visible rendering and interaction. Kotlin is for EVE adapters and minimum host bridge only.
+- EVE host/orchestration technology: Kotlin, AndroidX, ViewBinding, MVVM. Existing Kotlin/XML and source-derived adapters describe current implementation, not Telegram acceptance. Existing Telegram-derived components are documented as current implementation, not a mandatory design for future EVE screens. For explicitly scoped source reuse, see docs/telegram-integration-process.md.
 - Test engine: `TestActivity.kt`, `CircularTimerView.kt`, `QuestionAdapter.kt` (scrollable question/options content, 2x2 action button grid, question palette, server-evaluated submissions).
 - Result and analytics: `ResultActivity.kt`, `ResultDetailActivity.kt` (single-screen summary cards, Statistics, Performance, Analytics, Review tab with isolated scroll, Leaderboard).
 - Home and discovery: `MainActivity.kt`, `HomeAppearance.kt` (themed Home canvas, exam discovery/search, category filtering, rotating content banner and drawer navigation; obsolete streak pill and bottom tabs were removed).
@@ -57,20 +51,17 @@ The 9 Laws are defined once, in `ENGINEERING_STANDARD.md` section 1: Law 5 (red 
 
 ### D. Telegram screen-port boundary and current acceptance
 
-- Telegram owns target-screen rendering; EVE owns product state. The original pinned Telegram Java screen/view implementation owns visible hierarchy, measurement, drawing, touch dispatch, and motion. EVE adapters own authentication, API calls, permissions, persistence, scoring, admin authority, and EVE navigation.
-- An EVE Kotlin/XML imitation is not a final Telegram-target implementation, even if it uses Telegram colors, dimensions, assets, or shared widgets.
+- Existing source-reuse acceptance records describe specific legacy targets; EVE owns product state, authentication, APIs, permissions, persistence, scoring and navigation. See docs/telegram-integration-process.md for evidence and scoped provenance.
+- An adapted implementation must not be reported as source-exact. A source import alone does not establish acceptance.
 - `docs/port-manifest.json` is the source provenance ledger. `docs/telegram-profile-fidelity.json` is the screenshot/motion/device acceptance contract. Historical reports and green builds do not override these files.
 - Current profile/QR status must be described from the current acceptance manifest, not historical DONE labels.
 
-## 3. Safety and functional invariants (not UI freezes)
-1. Scoring, rank, exam submission, authorization and answers remain server-authoritative. Changes must preserve these protections and safe data migration behavior.
-2. Preserve unrelated screens and effects by default, working 1 screen or 1 feature at a time, while the owner can explicitly change/remove the current Telegram theme reveal, Lottie motion, navigation layout and any other UI/UX feature.
-3. Validate Day/Night, contrast, readable font scaling, Hindi fallback, touch targets and supported Android API behavior for the chosen new design.
-4. `design_colors.xml` and other existing tokens describe the current theme only. Old hardcoded colors, dimensions and "locked" tests must be updated together when design changes.
-5. Automatically remove or replace files and legacy wrappers (`DesignCardView`, `MaterialCardView`, `UiArc*`, `Design*`) whenever superseded by the current requested change. Follow evidence rules in `ENGINEERING_STANDARD.md`.
+## 3. Safety and functional invariants
+- Server authority, data integrity and admin verification are documented in section 2. Preserve the security invariants in ENGINEERING_STANDARD.md.
+- Existing UI tokens and tests describe the current implementation, not an immutable design. EVE remains independently branded and may evolve through authorized changes.
 
 ## 4. Verification (run for the layer you changed; both if the change spans both)
-- `Build Eve APK` runs compile-only FAST on normal main pushes (`:app:assembleDebug`), without automatic JVM, backend, Firebase, Rust, lint or emulator verification. A task may contain any number of sequential, coherent implementation pushes; there is no one-push-per-task rule or numeric commit/push ceiling. Every pushed batch needs exact-SHA FAST. Only owner-requested manual `workflow_dispatch` enables FULL validation, both emulator navigation modes, signing checks and gated `Eve-debug-apk` publication. A successful client build never proves live Worker/D1 migration or production contract parity.
+- `Build Eve APK`: normal main pushes run compile-only FAST (`:app:assembleDebug`). Owner-triggered FULL is separate; consult the actual workflow for coverage, device checks, and gated APK publication.
 - Android: `./gradlew testDebugUnitTest` and `./gradlew assembleDebug`.
 - Backend (inside `backend/`): `npm test` and `npm run build`.
 - Run `git diff --check` when working in a checkout, targeted backend/API tests on server changes, and exact-SHA GitHub Actions after each pushed batch. Production Worker/D1 deployment stays explicitly manual-only.

@@ -1,4 +1,4 @@
-"""Regression test for Law 7 Anti-Shortcut and Anti-Wrapper Contract."""
+"""Regression tests for scoped anti-shortcut, toolkit freedom and provenance."""
 import os
 from pathlib import Path
 import subprocess
@@ -87,6 +87,21 @@ class NoShortcutsContractTest(unittest.TestCase):
             violations = check_no_shortcuts.check_layouts(tmp_root, legacy_widgets=True)
             self.assertTrue(any("EveGlassToolbar" in v for v in violations),
                             f"check_layouts should detect EveGlassToolbar, got: {violations}")
+
+    def test_standard_toolkit_widgets_are_not_shortcuts(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_root = Path(tmp_dir)
+            layout_dir = tmp_root / "app" / "src" / "main" / "res" / "layout"
+            layout_dir.mkdir(parents=True)
+            (layout_dir / "original_eve.xml").write_text(
+                '<LinearLayout><com.google.android.material.button.MaterialButton />'
+                '<com.google.android.material.card.MaterialCardView />'
+                '<com.google.android.material.textfield.TextInputLayout />'
+                '<com.google.android.material.chip.Chip /></LinearLayout>',
+                encoding="utf-8"
+            )
+            self.assertEqual(check_no_shortcuts.check_layouts(tmp_root, legacy_widgets=True), [])
+            self.assertEqual(check_no_shortcuts.check_layouts(tmp_root, legacy_widgets=False), [])
 
     def test_forwarding_wrapper_detected(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

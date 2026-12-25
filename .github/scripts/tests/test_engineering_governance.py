@@ -1,4 +1,4 @@
-"""Regression tests for streamlined 1-screen/1-feature execution and real security/CI gates."""
+"""Regression tests for shared agent policies and real security/CI gates."""
 from pathlib import Path
 import unittest
 
@@ -16,13 +16,24 @@ class EngineeringGovernanceTest(unittest.TestCase):
             self.assertIn("ENGINEERING_STANDARD.md", read(path))
         self.assertIn("1 screen or 1 feature at a time", standard)
 
-    def test_telegram_screen_requires_original_renderer_and_acceptance(self):
+    def test_scoped_source_reuse_preserves_acceptance_and_provenance(self):
         standard = read("ENGINEERING_STANDARD.md")
-        self.assertIn("original pinned Telegram Java Activity/Fragment", standard)
-        self.assertIn("Do not begin another screen until accepted", standard)
-        self.assertIn("NO KOTLIN/XML/COMPOSE SCREEN RECREATION", standard)
-        self.assertIn("docs/telegram-profile-fidelity.json", standard)
-        self.assertIn("TelegramMessenger/Telegram-Android", standard)
+        process = read("docs/telegram-integration-process.md")
+        for value in ("docs/telegram-profile-fidelity.json", "TelegramMessenger/Telegram-Android",
+                      "EXACT", "source identity"):
+            self.assertIn(value, standard)
+        for value in ("upstream file:line", "runtime comparison", "licensing", "OPEN"):
+            self.assertIn(value, process)
+
+    def test_critical_mode_and_shared_policy(self):
+        standard = read("ENGINEERING_STANDARD.md")
+        self.assertIn("CRITICAL MODE: ALWAYS ON", standard)
+        self.assertIn("one writer per overlapping scope", standard)
+        self.assertIn("Never force-push", standard)
+        self.assertIn("server-authoritative scoring", standard)
+        for path in ("GEMINI.md", "CLAUDE.md"):
+            self.assertIn("Follow AGENTS.md", read(path))
+            self.assertIn("no independent policy", read(path))
 
     def test_main_push_is_compile_only_and_manual_full_is_available(self):
         workflow = read(".github/workflows/build.yml")

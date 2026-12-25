@@ -1,12 +1,12 @@
 # Telegram integration process
 
-Deep procedure behind `ENGINEERING_STANDARD.md` section 2. If the two differ, `ENGINEERING_STANDARD.md` wins.
+Scoped reference for existing Telegram-derived components and explicitly authorized, license-cleared source reuse. ENGINEERING_STANDARD.md is the sole workflow authority. This procedure does not constrain unrelated EVE design or development.
 
 ## 1. Source
 Use the official Telegram Android source pinned in `ENGINEERING_STANDARD.md`. Canonical URL: `https://github.com/TelegramMessenger/Telegram-Android`; `https://github.com/DrKLO/Telegram` is the legacy official alias and must resolve to the same commit/tree. Reuse the pin unless the owner authorizes repinning. A previous archive does not establish identity by itself. Record origin, revision, archive SHA-256, identity and manifest result. Missing dependencies are NOT FOUND or BLOCKED, never invented.
 
 ## 2. Import boundary
-Before choosing a boundary, trace the actual upstream screen entry point and complete dependency closure: parent/base classes, custom Views, layouts, drawables, fonts, styles, dimensions, strings, themes, selectors, animations, resource qualifiers, state, lifecycle, input dispatch and runtime dependencies. The original Telegram screen implementation must remain the active renderer. Give each dependency edge a disposition: included, EVE adapter, excluded with reason, or unresolved. Account, network, credential and unrelated messaging dependencies never enter EVE. Inspect active navigation and runtime paths; a dependency list alone is not proof of completeness.
+Before choosing a boundary, trace the actual upstream screen entry point and complete dependency closure: parent/base classes, custom Views, layouts, drawables, fonts, styles, dimensions, strings, themes, selectors, animations, resource qualifiers, state, lifecycle, input dispatch and runtime dependencies. When a specific existing source-exact acceptance target is in scope, verify its recorded renderer and acceptance contract; do not claim an adapted EVE screen is source-exact. New EVE design is not required to reproduce a third-party screen. Give each dependency edge a disposition: included, EVE adapter, excluded with reason, or unresolved. Account, network, credential and unrelated messaging dependencies never enter EVE. Inspect active navigation and runtime paths; a dependency list alone is not proof of completeness.
 
 ## 3. Import rules
 Keep verbatim imports unchanged where possible, with upstream path, revision, digest, copyright and applicable license. Isolate EVE-specific host and business wiring. Assess combined distribution obligations using `telegram-release-compliance-gate.md`; a checksum is not legal clearance.
@@ -15,13 +15,13 @@ Keep verbatim imports unchanged where possible, with upstream path, revision, di
 upstream file:line and revision → dependency edges → EVE file:line → tests and runtime comparison → EXACT, ADAPTED, NOT FOUND or BLOCKED, with limitations. EXACT requires the actual unchanged upstream implementation (hash or diff verified) in the stated scope; modified code is ADAPTED even if believed equivalent. Compare real behavior, cancellation, gestures, measurement, lifecycle, Day/Night, RTL, insets and accessibility where relevant. Green compilation and static screenshots are insufficient on their own.
 
 ## 5. Phases inside one execution
-Owner authorization is the feature requirement itself. Do not request a second approval for the same scoped task. A genuinely new product choice, security or data change, licensing exception or production deployment still needs an explicit owner decision. A missing source file or failing build blocks the affected claim, not unrelated authorized work.
+Follow the canonical execution and approval workflow in ENGINEERING_STANDARD.md. A missing source file or failing build blocks the affected claim, not unrelated authorized work.
 - **A. Analysis:** pin the revision, open the real entry points, callers, resources and motion; note which files and line ranges were actually opened; mark unknown evidence UNKNOWN.
 - **B. Mapping:** trace each source element into its EVE path, dependencies, themes and resources; classify EXACT / ADAPTED / NOT FOUND / BLOCKED; keep EVE auth, admin permissions, scoring and server APIs isolated.
-- **C. Implementation:** integrate the actual Telegram screen renderer and required source closure into EVE's active route; connect EVE behavior through adapters. No Kotlin/XML recreation, lookalikes, invented animation parameters or cosmetic ports presented as source-exact. Complete and accept the current screen before moving to the next unless the owner changes priority.
+- **C. Implementation:** for specifically authorized source reuse, preserve provenance and integrate only required, license-cleared components; connect EVE behavior through adapters. Do not claim Kotlin/XML recreations, lookalikes, invented animation parameters or cosmetic ports are source-exact. Keep distinct EVE design and branding.
 - **D. Verification:** source/hash checks, exact-SHA CI, and actual device comparison for pixels, physics, cancellation, lifecycle, Day/Night, RTL, font scale, insets, accessibility and persisted EVE state. If tooling is unavailable, mark the affected acceptance item BLOCKED. Python tests or a compiling APK do not prove screen parity.
 
-Final report (in chat, not a repo file): per element `upstream path:lines@SHA | EVE file:lines | EXACT / ADAPTED (reason) / NOT FOUND / BLOCKED`, then MET / NOT MET / BLOCKED per requested requirement, test commands, CI run, omissions and the first unfinished requirement.
+Final report: follow ENGINEERING_STANDARD.md section 7; for provenance include the applicable upstream file:line@SHA, EVE file:line, classification and evidence.
 
 ## Byte verification for recorded assets
 

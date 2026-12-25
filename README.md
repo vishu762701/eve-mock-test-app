@@ -1,4 +1,4 @@
-# Eve — Free Mock Test & Exam Preparation App
+# EVE — Mock Test & Exam Preparation App
 
 Eve is an Android exam-practice application with a Kotlin/XML client, Firebase authentication and Firestore, a Cloudflare Worker/D1 backend, and optional Firebase Functions. This repository is the current source; old phase instructions and prior Gemini Knowledge sync documents are not active implementation rules.
 
@@ -11,13 +11,9 @@ Eve is an Android exam-practice application with a Kotlin/XML client, Firebase a
 - `.github/workflows/deploy-worker.yml`: Worker deployment and D1 migration workflow.
 
 ## Engineering instructions for agents
-Read `ENGINEERING_STANDARD.md` (the single workflow policy) and `SOURCE_OF_TRUTH.md` (architecture and security) before editing. `AGENTS.md` is the shared entrypoint; `GEMINI.md` and `CLAUDE.md` are pointers to it. The owner's latest explicit request defines scope: change only the requested items and their minimum direct dependencies and tests, with no unrelated redesign, refactor or cleanup. EVE is under active development, so no UI/UX element is permanently locked.
+Start with [AGENTS.md](AGENTS.md), [ENGINEERING_STANDARD.md](ENGINEERING_STANDARD.md) (canonical policy) and [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md) (architecture and invariants). All agents share the same workflow; GEMINI.md and CLAUDE.md are compatibility pointers. For existing Telegram-derived source provenance and acceptance work, see [docs/telegram-integration-process.md](docs/telegram-integration-process.md). Historical reports are evidence, not rules.
 
-When the owner asks for Telegram, the only source is the official `DrKLO/Telegram` repository pinned to a full commit SHA (see `ENGINEERING_STANDARD.md` section 2); no alternative implementation is permitted without explicit owner approval. Agents delete only files made provably obsolete by the authorized change. Preserve uncertain assets, migrations, licenses and production data. Most files in `docs/` are historical evidence, not instructions.
-
-## Telegram screen implementation contract
-
-For Telegram-target screens, the original pinned Telegram Java implementation must own active rendering and interaction. EVE Kotlin code may connect authentication, state, APIs, permissions, navigation and persistence, but must not recreate the screen in Kotlin/XML/Compose/Material. A screen is complete only after the original renderer is active, EVE state works, and matched-device visual/motion and acceptance checks pass. See `ENGINEERING_STANDARD.md`.
+EVE is under active development with a planned paid offering. Payment activation and production release remain explicitly authorized and gated.
 
 ## Downloading an installable Android APK
 - **FAST** (every push to `main`): compiles the debug APK only (ARM64). It does not run tests and does not publish an APK. A green FAST status means buildable, not tested, and is not an APK download link.
